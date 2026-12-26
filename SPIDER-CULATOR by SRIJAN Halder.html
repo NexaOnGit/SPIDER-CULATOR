@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SPIDER-CULATOR</title>
+<meta name="claude:search" content="SPIDER-CULATOR is a Spider-Man themed calculator with a scientific mode and Class 11 geography tools for distance and bearing, time zones, map scale, temperature lapse rate, gradient, population density, growth rate, latitude from sun altitude and east-west distance. Red and blue comic styling with a spider-web motif. Made by Srijan Halder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/12.4.0/math.min.js"></script>
+<style>
+:root{--red:#E62429;--blue:#1d4ea8;--blue-d:#0a1f4d;--ink:#06070c;--panel:#10131f;--gold:#ffcb3d;--txt:#f3f3f7;--mute:#9aa3c7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--ink);color:var(--txt);font-family:Rajdhani,system-ui,sans-serif;font-size:17px}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:repeating-radial-gradient(circle at 50% -8%,transparent 0 46px,rgba(255,255,255,.045) 46px 48px),radial-gradient(ellipse at 50% 0%,#1c2c6b 0%,var(--ink) 65%)}
+.wrap{max-width:460px;margin:0 auto;padding:18px 14px 30px}
+header{position:relative;text-align:center;padding:16px 10px 12px;border:3px solid #000;border-radius:16px;background:var(--red);box-shadow:6px 6px 0 var(--blue-d);overflow:hidden}
+header::after{content:"";position:absolute;inset:0;background:radial-gradient(#000 1.2px,transparent 1.3px) 0 0/7px 7px;opacity:.18;pointer-events:none}
+.logo{font-family:Bangers,cursive;font-size:54px;line-height:1;letter-spacing:3px;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000,4px 4px 0 var(--blue)}
+.made{margin-top:2px;font-size:13px;letter-spacing:1px;color:#fff;font-weight:700;text-shadow:1px 1px 0 #000}
+.made b{color:var(--gold)}
+.cn{font-family:Bangers,cursive;font-size:42px;letter-spacing:2px;line-height:1.1;color:#fff;text-shadow:3px 3px 0 var(--red)}
+.cl{font-size:14px;color:var(--mute);margin-top:14px;font-weight:700}
+.cv{font-size:20px}
+.plink{display:inline-block;margin-top:6px;font-size:18px;color:#fff;background:var(--red);border:3px solid #000;border-radius:10px;padding:8px 12px;box-shadow:3px 3px 0 #000;text-decoration:none;font-weight:700;word-break:break-all}
+.cnote{color:var(--mute);font-size:14px;margin-top:16px}
+.tag{display:inline-block;margin-top:8px;padding:3px 12px;border:2px solid #000;border-radius:999px;background:var(--blue-d);color:#fff;font-weight:700;font-size:15px}
+.web{position:absolute;right:10px;top:10px;opacity:.85}
+.tabs{display:flex;gap:8px;margin:18px 0 12px}
+.tab{flex:1;font-family:Bangers,cursive;font-size:16px;letter-spacing:1px;background:var(--panel);color:var(--txt);border:3px solid #000;border-radius:12px;padding:8px 0;cursor:pointer;box-shadow:3px 3px 0 #000}
+.tab.on{background:var(--blue);box-shadow:3px 3px 0 var(--red)}
+.panel{background:var(--panel);border:3px solid #000;border-radius:16px;padding:14px;box-shadow:6px 6px 0 var(--blue)}
+.hide{display:none!important}
+.screen{background:#04050b;border:3px solid #000;border-radius:12px;padding:10px 12px;text-align:right;margin-bottom:12px;min-height:110px;box-shadow:inset 0 0 0 2px #1d2a5c}
+.expr{color:#eaf2ff;font-size:30px;font-weight:700;min-height:40px;word-break:break-all;text-shadow:0 0 12px rgba(120,170,255,.45)}
+.out{font-size:40px;font-weight:700;color:#fff;word-break:break-all}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.k{font-family:Rajdhani,sans-serif;font-weight:700;font-size:19px;border:2px solid #000;border-radius:10px;padding:11px 0;background:var(--blue);color:#fff;cursor:pointer;box-shadow:0 3px 0 #000}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.k.n{background:#e9ebf5;color:#111}
+.k.op{background:var(--red)}
+.k.eq{background:var(--gold);color:#111}
+.k.clr{background:#3a3f5c}
+.k.mode{background:#2b2f4a;font-size:15px}
+.k.w{grid-column:span 2}
+#ckeys{grid-template-columns:repeat(6,1fr)}
+#ckeys .k{font-size:14px;padding:12px 0}
+.ghost{visibility:hidden}
+.k:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible,.go:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.g-sel{width:100%;font-family:Bangers,cursive;font-size:20px;letter-spacing:1px;background:#04050b;color:#fff;border:3px solid #000;border-radius:10px;padding:8px;margin-bottom:6px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label{display:block;font-size:14px;color:var(--mute);margin:8px 0 3px;font-weight:700}
+input{width:100%;background:#04050b;color:#fff;border:2px solid #1d2a5c;border-radius:9px;padding:9px;font:inherit;font-size:18px}
+.go{width:100%;margin-top:12px;font-family:Bangers,cursive;font-size:24px;letter-spacing:1px;background:var(--red);color:#fff;border:3px solid #000;border-radius:12px;padding:10px;cursor:pointer;box-shadow:4px 4px 0 #000}
+.go:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
+.res{margin-top:12px;background:#04050b;border:2px dashed var(--red);border-radius:12px;padding:12px;min-height:60px;font-size:18px;line-height:1.6}
+.res b{color:var(--gold)}
+.fx{font-size:14px;color:var(--mute);margin-top:10px;line-height:1.4}
+.pow{animation:thwip .35s ease-out}
+@keyframes thwip{0%{transform:scale(.92);opacity:.4}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.pow{animation:none}}
+footer{text-align:center;margin-top:18px;font-family:Bangers,cursive;font-size:19px;letter-spacing:2px;color:var(--mute)}
+footer span{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg class="web" width="54" height="54" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="none" stroke="#fff" stroke-width="2">
+        <circle cx="50" cy="50" r="12"/><circle cx="50" cy="50" r="26"/><circle cx="50" cy="50" r="40"/>
+        <path d="M50 10V90M10 50H90M22 22L78 78M78 22L22 78"/>
+      </g>
+    </svg>
+    <div class="logo">SPIDER-CULATOR</div>
+    <div class="made">Made by <b>SRIJAN HALDER</b></div>
+    <div class="tag">With great precision comes great calculation</div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-tab="sci" role="tab">SCIENTIFIC</button>
+    <button class="tab" data-tab="cas" role="tab">CASIO+</button>
+    <button class="tab" data-tab="geo" role="tab">GEOGRAPHY</button>
+    <button class="tab" data-tab="cred" role="tab">CREDITS</button>
+  </nav>
+
+  <div class="screen" id="screen">
+    <div class="expr" id="expr"></div>
+    <div class="out" id="out">0</div>
+  </div>
+
+  <section id="sci" class="panel">
+    <div class="keys" id="keys"></div>
+  </section>
+
+  <section id="cas" class="panel hide">
+    <div class="keys" id="ckeys"></div>
+  </section>
+
+  <section id="cred" class="panel hide">
+    <div class="cl" style="margin-top:0">App developer</div>
+    <div class="cn">SRIJAN HALDER</div>
+    <div class="cl">Lives in</div>
+    <div class="cv">Kolkata, India</div>
+    <div class="cl">Portfolio</div>
+    <a class="plink" href="https://nexaongit.github.io/Portfolio-/" target="_blank" rel="noopener noreferrer">nexaongit.github.io/Portfolio-</a>
+    <p class="cnote">SPIDER-CULATOR: scientific, CASIO+ and Class 11 geography tools.</p>
+  </section>
+
+  <section id="geo" class="panel hide">
+    <select class="g-sel" id="gsel" aria-label="Choose a geography tool"></select>
+    <div id="gbox"></div>
+  </section>
+
+  <footer>MADE BY <span>SRIJAN HALDER</span></footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+const f = (x, d = 2) => Number(x).toLocaleString('en-IN', { maximumFractionDigits: d });
+
+/* ---------- SCIENTIFIC ---------- */
+math.import({
+  sinD: x => Math.sin(x * Math.PI / 180),
+  cosD: x => Math.cos(x * Math.PI / 180),
+  tanD: x => Math.tan(x * Math.PI / 180),
+  asinD: x => Math.asin(x) * 180 / Math.PI,
+  acosD: x => Math.acos(x) * 180 / Math.PI,
+  atanD: x => Math.atan(x) * 180 / Math.PI,
+  dms: (d, m, s) => d + m / 60 + s / 3600
+}, { override: true });
+
+// [label, inserted text or action, style]
+const KEYS = [
+  ['sin','sin(','fn'],['cos','cos(','fn'],['tan','tan(','fn'],['DEG','MODE','mode'],['AC','CLR','clr'],
+  ['asin','asin(','fn'],['acos','acos(','fn'],['atan','atan(','fn'],['(','(','fn'],[')',')','fn'],
+  ['log','log10(','fn'],['ln','log(','fn'],['√','sqrt(','fn'],['x²','^2','fn'],['xʸ','^','fn'],
+  ['π','pi','fn'],['e','e','fn'],['n!','!','fn'],['1/x','1/(','fn'],['⌫','DEL','clr'],
+  ['7','7','n'],['8','8','n'],['9','9','n'],['÷','/','op'],['Ans','ans','fn'],
+  ['4','4','n'],['5','5','n'],['6','6','n'],['×','*','op'],['%','/100','fn'],
+  ['1','1','n'],['2','2','n'],['3','3','n'],['−','-','op'],['+','+','op'],
+  ['0','0','n'],['.','.','n'],['','','ghost'],['','','ghost'],['=','EQ','eq']
+];
+
+let expr = '', hist = '', lastAns = 0, deg = true, justEq = false;
+
+function show(text) { $('expr').textContent = text; }
+
+function press(ins) {
+  if (ins === 'CLR') { expr = ''; hist = ''; $('out').textContent = '0'; show(''); justEq = false; return; }
+  if (ins === 'DEL') { expr = expr.slice(0, -1); show(expr); return; }
+  if (ins === 'MODE') { deg = !deg; $('modeBtn').textContent = deg ? 'DEG' : 'RAD'; return; }
+  if (ins === 'EQ') { evaluate(); return; }
+  if (justEq) {
+    const startsNew = /^[0-9.(]|^[a-z√π]/i.test(ins) && ins !== 'ans';
+    if (startsNew) expr = '';
+    justEq = false;
+  }
+  expr += ins;
+  show(expr);
+}
+
+function evaluate() {
+  if (!expr) return;
+  hist = expr;
+  let s = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+  if (deg) s = s.replace(/\b(sin|cos|tan|asin|acos|atan)\(/g, '$1D(');
+  try {
+    const r = math.evaluate(s, { ans: lastAns });
+    lastAns = r;
+    $('out').textContent = math.format(r, { precision: 12 });
+    show(hist + ' =');
+    expr = 'ans';
+    justEq = true;
+  } catch (e) {
+    $('out').textContent = 'Error';
+    show('check your expression');
+  }
+  const o = $('out'); o.classList.remove('pow'); void o.offsetWidth; o.classList.add('pow');
+}
+
+function buildKeys(list, kb) {
+list.forEach(([lab, ins, cls]) => {
+  if (cls === 'ghost') { kb.insertAdjacentHTML('beforeend', '<span class="ghost"></span>'); return; }
+  const b = document.createElement('button');
+  b.className = 'k ' + cls;
+  b.textContent = lab;
+  if (ins === 'MODE') b.id = 'modeBtn';
+  if (lab === '') b.style.visibility = 'hidden';
+  b.onclick = () => press(ins);
+  kb.appendChild(b);
+});
+}
+
+const CAS_KEYS = [
+  ['nPr','permutations(','fn'],['nCr','combinations(','fn'],['GCD','gcd(','fn'],['LCM','lcm(','fn'],['mod','mod(','fn'],['Ran#','random()','fn'],
+  ['x!','!','fn'],['∛','cbrt(','fn'],['ⁿ√','nthRoot(','fn'],['|x|','abs(','fn'],['⌈x⌉','ceil(','fn'],['⌊x⌋','floor(','fn'],
+  ['10ˣ','10^(','fn'],['eˣ','exp(','fn'],['logₐb','log(','fn'],['x⁻¹','^(-1)','fn'],['DMS','dms(','fn'],['RanInt','randomInt(','fn'],
+  ['sin','sin(','fn'],['cos','cos(','fn'],['tan','tan(','fn'],['sin⁻¹','asin(','fn'],['cos⁻¹','acos(','fn'],['tan⁻¹','atan(','fn'],
+  ['sinh','sinh(','fn'],['cosh','cosh(','fn'],['tanh','tanh(','fn'],['π','pi','fn'],['e','e','fn'],['x²','^2','fn'],
+  ['7','7','n'],['8','8','n'],['9','9','n'],['÷','/','op'],['AC','CLR','clr'],['⌫','DEL','clr'],
+  ['4','4','n'],['5','5','n'],['6','6','n'],['×','*','op'],['(','(','fn'],[')',')','fn'],
+  ['1','1','n'],['2','2','n'],['3','3','n'],['−','-','op'],['Ans','ans','fn'],[',',',','fn'],
+  ['0','0','n w'],['.','.','n'],['+','+','op'],['=','EQ','eq w']
+];
+
+buildKeys(KEYS, $('keys'));
+buildKeys(CAS_KEYS, $('ckeys'));
+
+document.addEventListener('keydown', ev => {
+  if ($('sci').classList.contains('hide') && $('cas').classList.contains('hide')) return;
+  const k = ev.key;
+  if (/^[0-9.()+\-*/^!]$/.test(k)) press(k);
+  else if (k === 'Enter' || k === '=') { ev.preventDefault(); press('EQ'); }
+  else if (k === 'Backspace') press('DEL');
+  else if (k === 'Escape') press('CLR');
+});
+
+/* ---------- GEOGRAPHY (Class 11) ---------- */
+const GEO = [
+  { n: 'Distance & Bearing', f: ['Latitude 1 (°)', 'Longitude 1 (°)', 'Latitude 2 (°)', 'Longitude 2 (°)'],
+    run: ([p1, l1, p2, l2]) => {
+      const r = Math.PI / 180, dp = (p2 - p1) * r, dl = (l2 - l1) * r;
+      const a = Math.sin(dp / 2) ** 2 + Math.cos(p1 * r) * Math.cos(p2 * r) * Math.sin(dl / 2) ** 2;
+      const d = 2 * 6371 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      const y = Math.sin(dl) * Math.cos(p2 * r);
+      const x = Math.cos(p1 * r) * Math.sin(p2 * r) - Math.sin(p1 * r) * Math.cos(p2 * r) * Math.cos(dl);
+      const b = (Math.atan2(y, x) / r + 360) % 360;
+      return `Great-circle distance: <b>${f(d)} km</b><br>Initial bearing: <b>${f(b)}°</b>`;
+    },
+    fx: 'Haversine: a = sin²(Δφ/2) + cosφ₁·cosφ₂·sin²(Δλ/2); d = 2R·atan2(√a, √(1−a)), R = 6371 km. Use + for N and E, − for S and W.' },
+
+  { n: 'Local Time & Time Difference', f: ['Longitude of place A (°)', 'Longitude of place B (°)', 'GMT hour (0–23)', 'GMT minute (0–59)'],
+    run: ([a, b, h, m]) => {
+      const g = h + m / 60;
+      const L = x => { let t = ((g + x / 15) % 24 + 24) % 24; let H = Math.floor(t), M = Math.round((t - H) * 60); if (M === 60) { H = (H + 1) % 24; M = 0; } return pad(H) + ':' + pad(M); };
+      const d = Math.abs(a - b) / 15, dh = Math.floor(d), dm = Math.round((d - dh) * 60);
+      return `Time at A: <b>${L(a)}</b><br>Time at B: <b>${L(b)}</b><br>Time difference: <b>${dh} h ${dm} min</b>`;
+    },
+    fx: 'Local time = GMT + (longitude ÷ 15) hours, because the Earth turns 15° every hour.' },
+
+  { n: 'Map Scale → Ground Distance', f: ['Distance on map (cm)', 'Scale denominator N (for 1 : N)'],
+    run: ([c, n]) => {
+      const km = c * n / 1e5;
+      return `Ground distance: <b>${f(km)} km</b> (${f(km * 1000, 0)} m)<br>Representative fraction: <b>1 : ${f(n, 0)}</b>`;
+    },
+    fx: 'Ground distance = map distance × N. Since 1 km = 100,000 cm.' },
+
+  { n: 'Ground Distance → Map Scale', f: ['Ground distance (km)', 'Scale denominator N (for 1 : N)'],
+    run: ([k, n]) => `Distance on map: <b>${f(k * 1e5 / n)} cm</b><br>Statement scale: <b>1 cm = ${f(n / 1e5)} km</b>`,
+    fx: 'Map distance (cm) = ground distance (km) × 100,000 ÷ N.' },
+
+  { n: 'Temperature at Height', f: ['Ground temperature (°C)', 'Height (m)', 'Lapse rate (°C per km)'],
+    run: ([t, h, r]) => `Temperature at ${f(h, 0)} m: <b>${f(t - r * h / 1000)} °C</b><br>Drop in temperature: <b>${f(r * h / 1000)} °C</b>`,
+    fx: 'T = T₀ − rate × h ÷ 1000. Typical rates: environmental ≈ 6.5, dry adiabatic 9.8, saturated ≈ 5.0 °C/km.' },
+
+  { n: 'Slope Gradient', f: ['Vertical rise (m)', 'Horizontal distance (m)'],
+    run: ([r, h]) => `Gradient: <b>1 in ${f(h / r)}</b><br>Percent slope: <b>${f(r / h * 100)} %</b><br>Angle of slope: <b>${f(Math.atan(r / h) * 180 / Math.PI)}°</b>`,
+    fx: 'Gradient = rise ÷ horizontal distance; angle = tan⁻¹(rise ÷ horizontal distance).' },
+
+  { n: 'Population Density', f: ['Population', 'Area (km²)'],
+    run: ([p, a]) => `Density: <b>${f(p / a)} persons per km²</b>`,
+    fx: 'Density = population ÷ area.' },
+
+  { n: 'Growth Rate & Doubling Time', f: ['Population at start (P₁)', 'Population at end (P₂)', 'Years between (t)'],
+    run: ([p1, p2, t]) => {
+      const r = (Math.pow(p2 / p1, 1 / t) - 1) * 100;
+      return `Annual growth rate: <b>${f(r, 3)} % per year</b><br>Doubling time (rule of 70): <b>${f(70 / r, 1)} years</b>`;
+    },
+    fx: 'r = [(P₂ ÷ P₁)^(1/t) − 1] × 100; doubling time ≈ 70 ÷ r.' },
+
+  { n: 'Latitude from Noon Sun', f: ['Noon sun altitude (°)', 'Sun declination δ (°, + North, − South)'],
+    run: ([h, d]) => {
+      const z = 90 - h, a = d + z, b = d - z;
+      const fmt = v => `${f(Math.abs(v))}° ${v >= 0 ? 'N' : 'S'}`;
+      return `Candidate 1: <b>${fmt(a)}</b><br>Candidate 2: <b>${fmt(b)}</b><br><small>Pick the one that fits your location.</small>`;
+    },
+    fx: 'Noon altitude h = 90 − |φ − δ|, so φ = δ ± (90 − h).' },
+
+  { n: 'East–West Distance on a Parallel', f: ['Latitude (°)', 'Longitude difference (°)'],
+    run: ([la, dl]) => `East–west distance: <b>${f(Math.abs(111.32 * Math.cos(la * Math.PI / 180) * dl))} km</b>`,
+    fx: 'Distance = 111.32 × cos φ × Δλ km (1° of longitude is 111.32 km at the equator).' }
+];
+
+const gsel = $('gsel');
+GEO.forEach((g, i) => gsel.add(new Option(g.n, i)));
+gsel.onchange = () => renderGeo(+gsel.value);
+
+function renderGeo(i) {
+  const g = GEO[i];
+  $('gbox').innerHTML =
+    `<div class="row">${g.f.map((lab, j) =>
+      `<div><label for="gi${j}">${lab}</label><input id="gi${j}" type="number" step="any" inputmode="decimal"></div>`).join('')}</div>
+     <button class="go" id="ggo">CALCULATE</button>
+     <div class="res" id="gres">Fill in every box, then tap CALCULATE.</div>
+     <div class="fx">${g.fx}</div>`;
+  $('ggo').onclick = () => {
+    const vals = g.f.map((_, j) => parseFloat($('gi' + j).value));
+    const res = $('gres');
+    if (vals.some(isNaN)) { res.textContent = 'Fill in every box to calculate.'; return; }
+    res.innerHTML = g.run(vals);
+    res.classList.remove('pow'); void res.offsetWidth; res.classList.add('pow');
+  };
+}
+renderGeo(0);
+
+/* ---------- TABS ---------- */
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+  const k = t.dataset.tab;
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $('screen').classList.toggle('hide', k === 'geo' || k === 'cred');
+  $('sci').classList.toggle('hide', k !== 'sci');
+  $('cas').classList.toggle('hide', k !== 'cas');
+  $('geo').classList.toggle('hide', k !== 'geo');
+  $('cred').classList.toggle('hide', k !== 'cred');
+});
+</script>
+</body>
+</html>
