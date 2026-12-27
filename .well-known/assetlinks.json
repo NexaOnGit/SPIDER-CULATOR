@@ -1,1 +1,8 @@
-
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.nexaongit.spdc",
+        "sha256_cert_fingerprints": ["8D:A1:8B:19:E7:47:5B:78:A8:A0:E0:F9:E1:81:F4:94:3E:B9:E8:A8:79:60:4E:71:99:D0:1C:A9:3C:8E:57:8D"]
+      }
+    }]
